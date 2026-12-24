@@ -317,7 +317,8 @@ export const testSlack = async (req, res) => {
 };
 
 export const syncSingleTicket = async (req, res) => {
-  const { ticketId } = req.body;
+  // force: send even when the reporter is not on the GST list (manual resend).
+  const { ticketId, force } = req.body;
   if (!ticketId) {
     return badRequest(res, "ticketId required");
   }
@@ -391,23 +392,6 @@ export const syncSingleTicket = async (req, res) => {
       nocReportedBy, nocRca,
     };
 
-    const shouldAlert = isSolved && hasUnderstandingGapCS && isReporterGST && !alreadyAlerted && closedAfterBackfillCutoff;
-
-    let slackSent = false;
-    if (shouldAlert) {
-      const existingDoc = await AnalyticsTicket.findOne({ ticket_id: t.display_id });
-      await sendSlackAlerts([{
-        ticket_id: t.display_id,
-        noc_jira_key: nocJiraKey,
-        noc_rca: nocRca,
-        noc_reported_by: nocReportedBy,
-        noc_assignee: nocAssignee,
-        noc_confirmation_by: existingDoc?.noc_confirmation_by || null,
-        account_name: t.custom_fields?.tnt__instance_account_name || t.account?.display_name || "Unknown",
-      }]);
-      slackSent = true;
-    }
-
     await AnalyticsTicket.updateOne(
       { ticket_id: t.display_id },
       {
@@ -431,6 +415,24 @@ export const syncSingleTicket = async (req, res) => {
       },
       { upsert: true }
     );
+
+    // Sent after the upsert so slack_alerted_at has a row to be saved on.
+    const shouldAlert = isSolved && hasUnderstandingGapCS && (isReporterGST || force === true) && !alreadyAlerted && closedAfterBackfillCutoff;
+
+    let slackSent = false;
+    if (shouldAlert) {
+      const existingDoc = await AnalyticsTicket.findOne({ ticket_id: t.display_id });
+      const sentCount = await sendSlackAlerts([{
+        ticket_id: t.display_id,
+        noc_jira_key: nocJiraKey,
+        noc_rca: nocRca,
+        noc_reported_by: nocReportedBy,
+        noc_assignee: nocAssignee,
+        noc_confirmation_by: existingDoc?.noc_confirmation_by || null,
+        account_name: t.custom_fields?.tnt__instance_account_name || t.account?.display_name || "Unknown",
+      }]);
+      slackSent = sentCount === 1;
+    }
 
     ok(res, {
       ticketId: t.display_id,

@@ -1,6 +1,6 @@
 import axios from "axios";
 import { AnalyticsTicket } from "../models/index.js";
-import { GST_SLACK_MEMBER_IDS, SLACK_ADMIN_ID } from "../config/constants.js";
+import { GST_SLACK_MEMBER_IDS } from "../config/constants.js";
 import logger from "../config/logger.js";
 
 const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL;
@@ -53,8 +53,7 @@ export const sendSlackAlerts = async (tickets) => {
         `• RCA: ${ticket.noc_rca}\n` +
         `• Reported By: ${reporterMention}\n` +
         `• Confirmed By: ${confirmationMention}\n` +
-        `• Task Assignee: ${ticket.noc_assignee || "Unassigned"}\n` +
-        `FYI: ${SLACK_ADMIN_ID}`,
+        `• Task Assignee: ${ticket.noc_assignee || "Unassigned"}`,
     };
 
     try {

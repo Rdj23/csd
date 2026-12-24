@@ -12,5 +12,6 @@ export const jobStatusSchema = z.object({
 export const syncTicketSchema = z.object({
   body: z.object({
     ticketId: z.string().min(1, "Ticket ID is required"),
+    force: z.boolean().optional(),
   }),
 });

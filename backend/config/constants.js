@@ -213,8 +213,6 @@ for (const m of TEAMLESS_MEMBERS) {
 }
 
 // --- SLACK ALERT CONFIGURATION ---
-export const SLACK_ADMIN_ID = "<@U06G06YQR6E>"; // Tuaha Khan - Admin to notify
-
 export const GST_SLACK_MEMBER_IDS = {
   "Tuaha Khan": "<@U06G06YQR6E>",
   "Mashnu Kanurkar": "<@U02QSTABJ1Y>",
