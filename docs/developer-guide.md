@@ -259,6 +259,26 @@ already been used — that would silently re-rank past quarters. The API returns
 3. Add `{ key: "newMetric", lowerIsBetter: false }` to the metric config array in `scoreAndRank()`
 4. The scoring pipeline (percentile → normalize → weight) handles the rest automatically
 
+### KPI View (separate scoring, four people only)
+
+`backend/utils/kpiScoring.js` scores the "KPI View" beside the Admin View. It does not use
+`scoring.js`, and nothing in it affects the leaderboard above.
+
+| KPI | Weight | Measured as |
+|---|---|---|
+| CSAT | 25% | good ratings ÷ ratings received. Marked "low responses" under 90% rated |
+| FRR | 25% | solved in one reply ÷ closed. Reopen rate is shown beside it, not scored |
+| Productivity | 50% | first response ≤ 2h **and** resolution ≤ 8 business hours ÷ closed, split by priority |
+
+Score = plain weighted sum of the three percentages. With no ratings at all, the CSAT weight is
+shared across the other two.
+
+- **Who can see it:** `KPI_VIEW_EMAILS` in `backend/middleware/security/identity.js` (enforced) and
+  `src/lib/kpiAccess.js` (hides the button). Change both: a test fails if they differ.
+- **Reopen rate:** recorded in `TicketReopen` by the webhook and the sync. After the first deploy,
+  run `node scripts/backfillReopens.js --apply` once from `backend/`. Until then, and for quarters
+  before Q4_26, the view says "not tracked".
+
 ---
 
 ## 7. Add a New Cron Job

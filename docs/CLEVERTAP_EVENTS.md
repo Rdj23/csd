@@ -226,8 +226,8 @@ arrow-stepping dominates the picker, the default range is wrong.
 
 | Event | Fires when | Properties |
 |---|---|---|
-| `Leaderboard Sorted` | a column header | **`Sort By`**, `Direction`, `Cohort`, `Quarter` |
-| `Gamification View Switched` | Admin / My Stats / L1 / L2 | `View` (`admin`/`my stats`/`cohort`), `Cohort`, `Quarter`, `Member Count` |
+| `Leaderboard Sorted` | a column header | **`Sort By`** (`kpi:` prefix in the KPI View), `Direction`, `Cohort`, `Quarter` |
+| `Gamification View Switched` | Admin / KPI / My Stats / L1 / L2 | `View` (`admin`/`kpi`/`my stats`/`cohort`), `Cohort`, `Quarter`, `Member Count` |
 | `Analytics Period Changed` | quarter toggle | `Quarter`, `Quarter Label`, `Is Current`, `Surface: "gamification"` |
 
 Which column people sort by *is* the answer to "what do they think the

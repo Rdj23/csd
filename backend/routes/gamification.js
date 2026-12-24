@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getGamification, getMyStats, getMyTickets, getMyWeekStats } from "../controllers/gamificationController.js";
-import { requireAdmin } from "../middleware/security/index.js";
+import { getKpiBoard } from "../controllers/kpiController.js";
+import { requireAdmin, requireKpiViewer } from "../middleware/security/index.js";
 import { validate } from "../middleware/validate.js";
 import { gamificationSchema, myStatsSchema } from "../validations/gamificationSchemas.js";
 
@@ -21,6 +22,8 @@ const requireOwnEmail = (req, res, next) =>
     : requireBoardAccess(req, res, next);
 
 router.get("/gamification", requireBoardAccess, validate(gamificationSchema), getGamification);
+// Trial KPI scoring, limited to four named people. Separate from the board above.
+router.get("/gamification/kpi", requireKpiViewer, validate(gamificationSchema), getKpiBoard);
 router.get("/gamification/my-stats/tickets", validate(myStatsSchema), requireOwnEmail, getMyTickets);
 router.get("/gamification/my-stats", validate(myStatsSchema), requireOwnEmail, getMyStats);
 // "This Week" header chip. Reuses myStatsSchema — it requires exactly what

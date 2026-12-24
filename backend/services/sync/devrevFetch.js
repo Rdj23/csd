@@ -10,6 +10,7 @@ import logger from "../../config/logger.js";
 import { redisDelete } from "../../lib/cache.js";
 import { ActivitySyncedTicket, AnalyticsCache, AnalyticsTicket, PrecomputedDashboard } from "../../models/index.js";
 import { DEVREV_API, HEADERS, fetchWithRetry } from "../devrevApi.js";
+import { recordReopens } from "./reopens.js";
 import { isGSTOwned, isRelevantTicket, trimTicket } from "./ticketShape.js";
 
 // ── Complete active-ticket fetch ─────────────────────────────────────────
@@ -83,6 +84,7 @@ export const removeReopenedFromMongo = async (activeTicketIds) => {
     if (!reopened.length) return 0;
 
     const ids = reopened.map((t) => t.ticket_id);
+    await recordReopens(ids); // before the delete: this row is the only trace of the solve
     await Promise.all([
       AnalyticsTicket.deleteMany({ ticket_id: { $in: ids } }),
       ActivitySyncedTicket.deleteMany({ ticket_display_id: { $in: ids } }),

@@ -16,8 +16,13 @@ import {
   Shield,
   CalendarDays,
   Download,
+  Gauge,
 } from "lucide-react";
 import { useGamification } from "../../../hooks/useGamification";
+import { useKpiBoard } from "../../../hooks/useKpiBoard";
+import { canSeeKpiView } from "../../../lib/kpiAccess";
+import { downloadKpiCsv } from "../lib/kpiCsv";
+import KpiBoard from "./KpiBoard";
 import { EMAIL_TO_NAME_MAP } from "../../../lib/teams";
 import { EV, track } from "../../../lib/analytics";
 import { csvRow, csvSafeName, csvTimestamp, downloadCsv } from "../../../lib/csv";
@@ -104,8 +109,24 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
   const [sortBy, setSortBy] = useState("rank");
   const [sortDir, setSortDir] = useState("asc");
   const [viewAsGST, setViewAsGST] = useState(false);
+  // KPI View: a second scoring beside the Admin View, for four named people.
+  // The backend enforces the same list, so this only decides what is shown.
+  const kpiAllowed = isAdmin && canSeeKpiView(currentUser);
+  const [kpiSelected, setKpiSelected] = useState(false);
+  const showKpi = kpiAllowed && kpiSelected && !viewAsGST;
+  const kpi = useKpiBoard({ quarter: selectedQuarter, enabled: showKpi });
 
   const showFullLeaderboard = isAdmin && !viewAsGST;
+
+  const exportKpiCsv = () => {
+    track(EV.REPORT_DOWNLOADED, {
+      Report: "Gamification KPI view",
+      Format: "CSV",
+      Quarter: selectedQuarter,
+      "Engineer Count": kpi.board.summary.overall.engineers,
+    });
+    downloadKpiCsv(kpi.board, formatQuarterLabel(selectedQuarter));
+  };
 
   const getRankBadge = (rank) => {
     if (rank === 1) return (
@@ -201,7 +222,7 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
     </div>
   );
 
-  if (loading) {
+  if (loading && !showKpi) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="flex flex-col items-center gap-3">
@@ -364,8 +385,8 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
   // Admin View
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      {/* Header. With the KPI View button the controls no longer fit beside the title, so they get their own row. */}
+      <div className={`flex flex-col justify-between items-start gap-4 ${kpiAllowed ? "" : "sm:flex-row sm:items-center"}`}>
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
             <div className="p-2 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl shadow-lg">
@@ -388,9 +409,10 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
               onClick={() => {
                 track(EV.GAMIFICATION_VIEW_SWITCHED, { View: "admin", Cohort: activeTab, Quarter: selectedQuarter });
                 setViewAsGST(false);
+                setKpiSelected(false);
               }}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                !viewAsGST
+                !viewAsGST && !showKpi
                   ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-md"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
               }`}
@@ -398,6 +420,23 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
               <Shield className="w-4 h-4" />
               Admin View
             </button>
+            {kpiAllowed && (
+              <button
+                onClick={() => {
+                  track(EV.GAMIFICATION_VIEW_SWITCHED, { View: "kpi", Cohort: activeTab, Quarter: selectedQuarter });
+                  setViewAsGST(false);
+                  setKpiSelected(true);
+                }}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  showKpi
+                    ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-md"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
+                }`}
+              >
+                <Gauge className="w-4 h-4" />
+                KPI View
+              </button>
+            )}
             <button
               onClick={() => {
                 track(EV.GAMIFICATION_VIEW_SWITCHED, { View: "my stats", Cohort: activeTab, Quarter: selectedQuarter });
@@ -435,7 +474,7 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
                   }`}
                 >
-                  {tab} ({data?.data?.[tab]?.length || 0})
+                  {tab} ({(showKpi ? kpi.board : data)?.data?.[tab]?.length || 0})
                 </button>
               ))}
             </div>
@@ -444,8 +483,8 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
           {/* Export (only in Admin View) — team summary + full L1/L2 leaderboard */}
           {!viewAsGST && (
             <button
-              onClick={exportCsv}
-              disabled={!data?.data}
+              onClick={showKpi ? exportKpiCsv : exportCsv}
+              disabled={showKpi ? !kpi.board : !data?.data}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <Download className="w-4 h-4" />
@@ -460,8 +499,24 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
         <UserStatsCard userData={currentUserData} showRank={false} />
       )}
 
+      {showKpi && (
+        <KpiBoard
+          board={kpi.board}
+          loading={kpi.loading}
+          error={kpi.error}
+          onRetry={kpi.retry}
+          activeTab={activeTab}
+          renderRank={getRankBadge}
+          onSort={(col, dir) =>
+            track(EV.LEADERBOARD_SORTED, {
+              "Sort By": `kpi:${col}`, Direction: dir, Cohort: activeTab, Quarter: selectedQuarter,
+            })
+          }
+        />
+      )}
+
       {/* Admin View Mode - Show full leaderboard */}
-      {!viewAsGST && (
+      {!viewAsGST && !showKpi && (
         <>
           {/* Team Summary — L1, L2 and overall */}
           {data?.summary && (

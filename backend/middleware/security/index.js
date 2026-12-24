@@ -58,7 +58,7 @@
 // ── Public surface ───────────────────────────────────────────────────────
 // Exactly the 10 symbols middleware/auth.js used to export.
 
-export { JWT_SECRET, ADMIN_EMAILS } from "./identity.js";
+export { JWT_SECRET, ADMIN_EMAILS, KPI_VIEW_EMAILS } from "./identity.js";
 export { hashApiKey, VALID_SCOPES, checkApiKeyScope } from "./apiKey.js";
-export { verifyToken, requireAdmin } from "./auth.js";
+export { verifyToken, requireAdmin, requireKpiViewer } from "./auth.js";
 export { apiLimiter, apiKeyLimiter, authLimiter } from "./rateLimit.js";

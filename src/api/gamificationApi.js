@@ -40,3 +40,13 @@ export const fetchMyWeekStats = async (email) => {
   );
   return res.data;
 };
+
+/**
+ * Fetch the KPI view board (CSAT / FRR / Productivity, 25/25/50).
+ * The backend answers 403 for anyone outside the four named viewers.
+ * @param {string} quarter
+ */
+export const fetchKpiBoard = async (quarter, signal) => {
+  const res = await authAxios.get(`${API_URL}/api/gamification/kpi?quarter=${quarter}`, { signal });
+  return res.data;
+};

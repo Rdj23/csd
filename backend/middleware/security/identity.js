@@ -61,3 +61,20 @@ if (!API_KEY_HMAC_SECRET && process.env.NODE_ENV !== "test") {
 export const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || "rohan.jadhav@clevertap.com,anmol.sawhney@clevertap.com,mashnu@clevertap.com,harshavardhan@clevertap.com")
   .split(",")
   .map((e) => e.trim());
+
+/**
+ * KPI_VIEW_EMAILS — the only people who can open the Gamification KPI view.
+ *
+ * WHY NOT ADMIN_EMAILS: that list can be widened by an env var for unrelated
+ * reasons (backfills, Bull Board). The KPI view is a trial scoring of named
+ * people, so a new admin must not gain it by accident.
+ *
+ * Keep in step with KPI_VIEW_EMAILS in the frontend's src/lib/kpiAccess.js,
+ * which only decides whether the button is shown. This list is the real gate.
+ */
+export const KPI_VIEW_EMAILS = Object.freeze([
+  "rohan.jadhav@clevertap.com",
+  "anmol.sawhney@clevertap.com",
+  "mashnu@clevertap.com",
+  "harshavardhan@clevertap.com",
+]);

@@ -10,7 +10,7 @@ import jwt from "jsonwebtoken";
 import logger from "../../config/logger.js";
 import { ApiKey } from "../../models/index.js";
 import { hashApiKey } from "./apiKey.js";
-import { ADMIN_EMAILS, JWT_SECRET } from "./identity.js";
+import { ADMIN_EMAILS, JWT_SECRET, KPI_VIEW_EMAILS } from "./identity.js";
 
 // ─────────────────────────────────────────────────────────────────
 // AUTHENTICATION MIDDLEWARE
@@ -196,6 +196,21 @@ export const requireAdmin = (req, res, next) => {
   if (!req.user || !ADMIN_EMAILS.includes(req.user.email)) {
     logger.warn({ email: req.user?.email || "unknown", path: req.path }, "Forbidden: Admin access required");
     return res.status(403).json({ error: "Forbidden: Admin access required" });
+  }
+  next();
+};
+
+/**
+ * requireKpiViewer — Restricts the Gamification KPI view to KPI_VIEW_EMAILS.
+ *
+ * API keys are refused outright: a key with the read:gamification scope would
+ * otherwise reach this route, because scopes match on the /gamification prefix.
+ */
+export const requireKpiViewer = (req, res, next) => {
+  const email = req.user?.email?.toLowerCase();
+  if (req.user?.isApiKey || !email || !KPI_VIEW_EMAILS.includes(email)) {
+    logger.warn({ email: email || "unknown", path: req.path }, "Forbidden: KPI view access required");
+    return res.status(403).json({ error: "Forbidden: You do not have access to this view" });
   }
   next();
 };

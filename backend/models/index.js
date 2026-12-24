@@ -4,7 +4,7 @@
  * ONE FILE PER COLLECTION. To change a collection's shape or indexes, open that
  * collection's own file; you never have to scroll through unrelated schemas:
  *
- *   Tickets & parts      AnalyticsTicket.js  Part.js
+ *   Tickets & parts      AnalyticsTicket.js  Part.js  TicketReopen.js
  *   Analytics caches     AnalyticsCache.js   PrecomputedDashboard.js
  *   Activity tracking    UserActivityEntry.js  UserActivityDaily.js
  *                        ActivitySyncedTicket.js
@@ -33,6 +33,7 @@
 // ── Tickets & parts ──────────────────────────────────────────────────────
 export { AnalyticsTicket } from "./AnalyticsTicket.js";
 export { Part } from "./Part.js";
+export { TicketReopen } from "./TicketReopen.js";
 
 // ── Analytics caches (both TTL-expired) ──────────────────────────────────
 export { AnalyticsCache } from "./AnalyticsCache.js";

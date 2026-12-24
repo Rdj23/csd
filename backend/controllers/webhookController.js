@@ -17,6 +17,7 @@
 
 import { getTicketSyncQueue } from "../lib/queues.js";
 import { fetchAndCacheTickets } from "../services/sync/index.js";
+import { trackReopenFromWebhook } from "../services/sync/reopens.js";
 import { processWebhookTimelineEntry } from "../services/activity/index.js";
 import { storeAgentResponse } from "../services/agentService.js";
 import logger from "../config/logger.js";
@@ -95,6 +96,12 @@ export const handleDevRevWebhook = (req, res) => {
    * The syncService needs to know WHO triggered the sync — webhook vs cron vs manual.
    * This affects logging and potentially which tickets to fetch.
    */
+  if (event.type === "work_updated") {
+    // Fire-and-forget, never throws. Catches tickets that are reopened and
+    // re-solved between two syncs, which the sync itself cannot see.
+    trackReopenFromWebhook(event.work_updated?.work);
+  }
+
   if (["work_created", "work_updated", "work_deleted"].includes(event.type)) {
     const queue = getTicketSyncQueue();
     if (queue) {
