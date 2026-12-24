@@ -42,6 +42,7 @@ export const sendSlackAlerts = async (tickets) => {
 
     const reporterMention = findGSTMember(ticket.noc_reported_by) || ticket.noc_reported_by || "Unknown";
     const confirmationMention = findGSTMember(ticket.noc_confirmation_by) || ticket.noc_confirmation_by || "N/A";
+    const assigneeMention = findGSTMember(ticket.noc_assignee) || ticket.noc_assignee || "Unassigned";
     const ticketLink = `<https://app.devrev.ai/clevertapsupport/works/${ticket.ticket_id}|${ticket.ticket_id}>`;
 
     const payload = {
@@ -53,7 +54,7 @@ export const sendSlackAlerts = async (tickets) => {
         `• RCA: ${ticket.noc_rca}\n` +
         `• Reported By: ${reporterMention}\n` +
         `• Confirmed By: ${confirmationMention}\n` +
-        `• Task Assignee: ${ticket.noc_assignee || "Unassigned"}`,
+        `• Task Assignee: ${assigneeMention}`,
     };
 
     try {
