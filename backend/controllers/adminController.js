@@ -318,7 +318,8 @@ export const testSlack = async (req, res) => {
 
 export const syncSingleTicket = async (req, res) => {
   // force: send even when the reporter is not on the GST list (manual resend).
-  const { ticketId, force } = req.body;
+  // rca: with force, replaces DevRev's RCA in the alert when it disagrees with Jira.
+  const { ticketId, force, rca } = req.body;
   if (!ticketId) {
     return badRequest(res, "ticketId required");
   }
@@ -382,14 +383,16 @@ export const syncSingleTicket = async (req, res) => {
     const alreadyAlerted = existingTicket?.slack_alerted_at != null;
     const closedAfterBackfillCutoff = closedDate && closedDate >= BACKFILL_CUTOFF;
     const isReporterGST = nocReportedBy && findGSTMember(nocReportedBy);
-    const hasUnderstandingGapCS = nocRca && nocRca.toLowerCase().includes("understanding gap - cs");
+    const rcaOverridden = force === true && isNoc && Boolean(rca);
+    const alertRca = rcaOverridden ? rca : nocRca;
+    const hasUnderstandingGapCS = alertRca && alertRca.toLowerCase().includes("understanding gap - cs");
 
     const alertConditions = {
       isSolved, isNoc, hasUnderstandingGapCS,
       isReporterGST: !!isReporterGST,
       notAlreadyAlerted: !alreadyAlerted,
       closedAfterBackfillCutoff,
-      nocReportedBy, nocRca,
+      nocReportedBy, nocRca, rcaOverridden,
     };
 
     await AnalyticsTicket.updateOne(
@@ -425,7 +428,7 @@ export const syncSingleTicket = async (req, res) => {
       const sentCount = await sendSlackAlerts([{
         ticket_id: t.display_id,
         noc_jira_key: nocJiraKey,
-        noc_rca: nocRca,
+        noc_rca: alertRca,
         noc_reported_by: nocReportedBy,
         noc_assignee: nocAssignee,
         noc_confirmation_by: existingDoc?.noc_confirmation_by || null,
