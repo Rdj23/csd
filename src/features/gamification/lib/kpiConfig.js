@@ -1,47 +1,19 @@
-import { MessageSquareReply, Star, Target } from "lucide-react";
-
 /**
- * The three scored KPIs, in display order. Colours follow the KPI everywhere in
- * the view and were checked for colour-blind separation on the light and dark
- * card surfaces. Weights are NOT here: they come from the API response.
+ * The three scored KPIs, in display order. `fill` marks the KPI's share of a
+ * score and nothing else, so it never competes with the amber used for warnings.
+ * The colours were checked for colour-blind separation and contrast on the
+ * light and dark card surfaces. Weights are NOT here: they come from the API.
  */
 export const KPIS = [
-  {
-    key: "csat",
-    valueKey: "csatPercent",
-    label: "CSAT",
-    name: "Customer Satisfaction",
-    icon: Star,
-    bar: "bg-amber-600",
-    track: "bg-amber-600/15 dark:bg-amber-600/25",
-    text: "text-amber-600 dark:text-amber-500",
-  },
-  {
-    key: "frr",
-    valueKey: "frrPercent",
-    label: "FRR",
-    name: "First Response Resolution",
-    icon: MessageSquareReply,
-    bar: "bg-cyan-600",
-    track: "bg-cyan-600/15 dark:bg-cyan-600/25",
-    text: "text-cyan-600 dark:text-cyan-500",
-  },
-  {
-    key: "productivity",
-    valueKey: "productivityPercent",
-    label: "Productivity",
-    name: "Targets met",
-    icon: Target,
-    bar: "bg-indigo-600 dark:bg-indigo-500",
-    track: "bg-indigo-600/15 dark:bg-indigo-500/25",
-    text: "text-indigo-600 dark:text-indigo-400",
-  },
+  { key: "csat", valueKey: "csatPercent", label: "CSAT", fill: "bg-teal-600" },
+  { key: "frr", valueKey: "frrPercent", label: "FRR", fill: "bg-blue-400 dark:bg-[#5b9cf5]" },
+  { key: "productivity", valueKey: "productivityPercent", label: "Productivity", fill: "bg-indigo-700 dark:bg-[#5b50e8]" },
 ];
 
 export const TEAM_GROUPS = [
-  { key: "L1", label: "L1" },
-  { key: "L2", label: "L2" },
-  { key: "overall", label: "Overall (L1 + L2)" },
+  { key: "L1", label: "L1", short: "L1" },
+  { key: "L2", label: "L2", short: "L2" },
+  { key: "overall", label: "Overall (L1 + L2)", short: "Overall" },
 ];
 
 export const TIER_LABELS = { blocker: "Blocker", high: "High", medium: "Medium", low: "Low", unset: "No priority" };

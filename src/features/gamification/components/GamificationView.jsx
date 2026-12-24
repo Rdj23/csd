@@ -506,7 +506,6 @@ const GamificationView = ({ currentUser = null, isAdmin = false }) => {
           error={kpi.error}
           onRetry={kpi.retry}
           activeTab={activeTab}
-          renderRank={getRankBadge}
           onSort={(col, dir) =>
             track(EV.LEADERBOARD_SORTED, {
               "Sort By": `kpi:${col}`, Direction: dir, Cohort: activeTab, Quarter: selectedQuarter,
