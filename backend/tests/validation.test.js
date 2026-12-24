@@ -132,9 +132,10 @@ describe("Zod Validation — Gamification", () => {
   // aggregation runs, so this stays green without a DB connection.
   it("should return 403 for my-week with a non-GST email", async () => {
     const res = await request(app)
-      .get("/api/gamification/my-week?email=someone@clevertap.com")
+      .get("/api/gamification/my-week?email=testuser@clevertap.com")
       .set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(403);
+    expect(JSON.stringify(res.body)).toMatch(/Not a GST user/);
   });
 });
 

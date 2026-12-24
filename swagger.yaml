@@ -733,7 +733,7 @@ paths:
     get:
       tags: [Gamification]
       summary: Get full leaderboard
-      description: Returns L1 and L2 leaderboards with weighted scoring. Available to all authenticated users.
+      description: Returns L1 and L2 leaderboards with weighted scoring. Admins only (ADMIN_EMAILS), or an API key with the read:gamification or read:all scope. Other users get their own row from /gamification/my-stats.
       parameters:
         - name: quarter
           in: query
@@ -747,13 +747,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GamificationResponse'
+        '403':
+          description: Not an admin, or the API key lacks the required scope
 
   /gamification/my-stats:
     get:
       tags: [Gamification]
       summary: Get personal performance stats
-      description: Returns only the authenticated user's stats and percentile rankings. Secure — users cannot see each other's data.
+      description: Returns one engineer's stats and percentile rankings. The email must be the caller's own, unless the caller is an admin or an API key with the read:gamification or read:all scope.
       parameters:
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+            format: email
         - name: quarter
           in: query
           schema:
@@ -766,6 +774,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyStatsResponse'
+        '403':
+          description: The email is not the caller's own, or is not a GST user
 
   # --- ROSTER ---
   /profile/status:

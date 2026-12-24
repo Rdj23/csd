@@ -9,7 +9,7 @@ import {
   jsonParser,
   urlencodedParser,
 } from "../middleware/http.js";
-import { verifyToken, requireAdmin } from "../middleware/security/index.js";
+import { verifyToken, requireAdmin, checkApiKeyScope } from "../middleware/security/index.js";
 
 const TEST_SECRET = process.env.JWT_SECRET || "test-secret-for-vitest";
 
@@ -30,6 +30,7 @@ export function createTestApp() {
 
   // Auth middleware (skip rate limiters in tests)
   app.use("/api", verifyToken);
+  app.use("/api", checkApiKeyScope);
   app.use("/api/admin", requireAdmin);
 
   mountRoutes(app);
